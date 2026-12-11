@@ -4,7 +4,7 @@ def main() : Unit =
     val input = readInput()
     val realinput = parse(input)
     println(problem1(realinput))
-    //println(problem2(realinput))
+    println(problem2(realinput))
 
 def readInput(): List[String] = 
     val source = Source.fromFile("input.txt")
@@ -43,11 +43,36 @@ def access(s: Seed) : String =
     return str.drop(ini).take(l)
 
 def problem2(s: Seed) : String = 
-    val (str, ini, l) = s
-    //return problem1(( str, 100000000000000 + ini, l))
-    return problem1(( str, 100 + ini, l))
 
-// Opciones:
-// 1: ir expandiendo al ritmo al que generas
-// 2: buscar equivalencia de varias generaciones, dividir en varias
-// 3: buscar modulos, evitar tanta expansión y buscar una regla . No sé si es posible por el reverse
+    val (str, ini, l) = s
+    val ini2: Long = 100000000000000L + ini - 1
+
+    val sb = new StringBuilder()
+
+    for i <- ini2 until (ini2 + l) do
+        sb.append(accessOpt(str, i))
+
+    return sb.toString
+
+def accessOpt(str: String, i: Long) : Char = 
+
+    if i < str.length
+    then str(i.toInt)
+    else
+        val (lo, gen) = generation(i, str.length)
+        val desp = i - lo
+        return accessOpt(str, 2 * gen - desp)
+
+// Given a number, returns (lo, N), where N is the generation step and lo its lower bound
+def generation(limit: Long, seedLength: Int) : (Long, Long) =
+
+    def run(limit: Long, acc: Long, seedLength: Int) : (Long, Long) =
+
+        val lowerLimit = seedLength + (acc * (acc + 1)) / 2
+        val upperLimit = seedLength + acc + (acc * (acc + 1)) / 2
+
+        if lowerLimit <= limit && limit <= upperLimit
+        then return (lowerLimit, acc)
+        else return run(limit, acc + 1, seedLength)
+
+    return run(limit, 0, seedLength)
